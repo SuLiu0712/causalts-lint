@@ -4,13 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "causalts-lint"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Declarative research-contract checks for causal time-series and TSFM pipelines."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+dependencies = [
+    "pandas>=2.2,<3",
+    "PyYAML>=6.0,<7",
+]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
@@ -19,12 +23,30 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+    "mypy>=1.13,<2",
+    "types-PyYAML>=6.0,<7",
+    "build>=1.2,<2",
+    "setuptools>=68,<81",
+]
+
+[project.scripts]
+causaltslint = "causaltslint.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -p no:cacheprovider"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["causaltslint"]
+strict = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
-

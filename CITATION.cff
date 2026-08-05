@@ -1,0 +1,9 @@
+# No ORCID is included because the project owner did not provide one.
+cff-version: 1.2.0
+message: "If you use CausalTS-Lint, please cite this software."
+title: "CausalTS-Lint: evidence-bound information-flow audits for causal time-series and TSFM experiments"
+type: software
+version: 0.1.0
+authors:
+  - family-names: "刘"
+    given-names: "苏"

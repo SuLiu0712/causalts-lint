@@ -1,8 +1,48 @@
-"""CausalTS-Lint public package namespace.
+"""CausalTS-Lint public package namespace."""
 
-Day 1 intentionally exposes no audit API.  The package exists so that the
-installation and test workflow can be verified before rule implementation.
-"""
+from .artifacts import (
+    ArtifactCoverage,
+    ArtifactEnvelope,
+    ArtifactEnvelopeError,
+    ArtifactType,
+    parse_artifact_envelope,
+)
+from .audit import (
+    AuditContext,
+    AuditReport,
+    AuditStatus,
+    Finding,
+    Rule,
+    RuleResult,
+    Severity,
+    audit,
+)
+from .registry import RuleDefinition, RuleMaturity, default_rule_definitions, list_rule_definitions
+from .spec import CausalTSSpec, SpecError, load_spec, parse_spec
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
+__all__ = [
+    "ArtifactCoverage",
+    "ArtifactEnvelope",
+    "ArtifactEnvelopeError",
+    "ArtifactType",
+    "AuditContext",
+    "AuditReport",
+    "AuditStatus",
+    "CausalTSSpec",
+    "Finding",
+    "Rule",
+    "RuleDefinition",
+    "RuleMaturity",
+    "RuleResult",
+    "Severity",
+    "SpecError",
+    "__version__",
+    "audit",
+    "default_rule_definitions",
+    "list_rule_definitions",
+    "load_spec",
+    "parse_artifact_envelope",
+    "parse_spec",
+]

@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "artifact_type": "adapter_consumption_trace",
+  "coverage": "complete",
+  "producer": "fake_adapter/0.1",
+  "records": [
+    {
+      "record_id": "prediction-001",
+      "adapter_id": "fake-tsfm-v1",
+      "model_id": "fake-baseline",
+      "phase": "prediction",
+      "consumer_origin": "2026-01-01T10:00:00+00:00",
+      "context_length": 48,
+      "horizon": 24,
+      "declared_inputs": [
+        {"variable": "demand", "role": "target", "channel": "target_context", "length": 48},
+        {"variable": "sensor", "role": "past_observed", "channel": "past_covariate", "length": 48},
+        {"variable": "holiday", "role": "known_future_covariate", "channel": "known_future_covariate", "length": 24},
+        {"variable": "store_type", "role": "static", "channel": "static", "length": 1}
+      ],
+      "consumed_inputs": [
+        {"variable": "demand", "role": "target", "channel": "target_context", "length": 48},
+        {"variable": "sensor", "role": "past_observed", "channel": "past_covariate", "length": 48},
+        {"variable": "holiday", "role": "known_future_covariate", "channel": "known_future_covariate", "length": 24},
+        {"variable": "store_type", "role": "static", "channel": "static", "length": 1}
+      ],
+      "dropped_inputs": []
+    }
+  ]
+}

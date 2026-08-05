@@ -1,0 +1,26 @@
+# Captured on 2026-07-27 in the Windows CPython 3.12 development venv.
+# The editable causalts-lint line is intentionally omitted.
+build==1.5.0
+colorama==0.4.6
+iniconfig==2.3.0
+librt==0.13.0
+mypy==1.20.2
+mypy_extensions==1.1.0
+networkx==3.6.1
+numpy==2.5.1
+packaging==26.2
+pandas==2.3.3
+pathspec==1.1.1
+pluggy==1.6.0
+Pygments==2.20.0
+pyproject_hooks==1.2.0
+pytest==9.1.1
+python-dateutil==2.9.0.post0
+pytz==2026.3.post1
+PyYAML==6.0.3
+ruff==0.16.0
+setuptools==80.10.2
+six==1.17.0
+typing_extensions==4.16.0
+types-PyYAML==6.0.12.20260724
+tzdata==2026.3

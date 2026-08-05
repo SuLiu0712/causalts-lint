@@ -17,3 +17,6 @@
 | A-015 | pytest 缓存可被安全禁用而不影响 Day 1 正确性证据 | `.pytest_cache` 写入曾报 Windows 权限 warning；关闭 cacheprovider 后测试通过 | 低 | Day 2 检查是否需要修复权限或永久配置 | 暂时接受 |
 | A-013 | 13 个候选规则能在 30 天内至少稳定 8 个 | 每天 3–4 小时且用户还在补工程基础 | 高 | Day 7 按测试复杂度冻结 8–10 个，余项 experimental/删除 | 待验证 |
 | A-014 | “未报警”不能解释为研究有效 | 工具只能检查声明与证据 | 低 | 所有报告和 README 保留 truth boundary | 接受 |
+| A-016 | pandas/PyYAML/NetworkX 足以支撑 v0.1 的最小数据、规范和 DAG 语义 | Day 2 只冻结接口依赖，尚未实现规则 | 中 | Day 3–14 若出现无法清晰表达的 schema/图检查，重新评估 | 待验证 |
+| A-017 | Pydantic 可由标准库 dataclass + 显式校验替代 | Day 1 尚无 schema 实现；减少运行时依赖 | 中 | Day 3 schema 反例测试证明标准库不足时再引入 | 提议 |
+| A-018 | 第一版 YAML 可用嵌套映射表达时间、变量、因果和 TSFM 契约，并保持后续扩展 | Day 3 parser、clean/leaky 示例和 5 类反例已通过 | 中 | Day 4–7 用真实审计上下文验证可读性和向后兼容 | 部分接受 |

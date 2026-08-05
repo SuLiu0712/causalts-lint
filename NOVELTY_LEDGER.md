@@ -246,3 +246,11 @@ Day 1 实施状态：仅建立包骨架与 smoke test，**尚无实现规则、a
 4. v0.1 后再考虑与 tsauditor/Timefence 的适配器或 Pull Request。
 
 继续条件：三个核心差异都必须在发布前至少有一个端到端、无需 LLM 判断的正反例；否则 README 不得把对应能力写成项目差异。
+
+## Day 2 复盘记录
+
+- 当前 YAML/available-at/CLI 形态与 Timefence、tsauditor 明显重叠，不能作为 novelty；相关字段只服务于跨变量、因果契约和 TSFM 信息集的对账。
+- 采用轻量嵌套规范不会改变重复建设风险。Day 7 前必须用 fixture 证明 `temporal causal contract`、adapter consumption trace 或 information-set parity 至少一个接缝的独特失败证据。
+- 若最终只能复现通用 PIT/时间泄漏检查，应删除重复规则或改为与 tsauditor/Timefence 的 manifest 互操作。
+
+- Day 3 的 YAML parser 和未知字段拒绝属于工程基础，不是 novelty；差异仍必须来自后续因果契约、adapter consumption trace 或 information-set parity 的可复现证据。

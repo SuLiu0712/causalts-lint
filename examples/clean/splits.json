@@ -1,0 +1,24 @@
+{
+  "version": "1",
+  "artifact_type": "split_manifest",
+  "coverage": "complete",
+  "producer": "CausalTS-Lint runnable clean example",
+  "records": {
+    "version": "0.1",
+    "protocol": "rolling",
+    "frequency": "1h",
+    "horizon": 24,
+    "purge": "1h",
+    "embargo": "1h",
+    "folds": [
+      {
+        "fold_id": "fold-1",
+        "origin": "2026-01-01T01:00:00+00:00",
+        "train_window": {"start": "2025-12-31T00:00:00+00:00", "end": "2026-01-01T00:00:00+00:00"},
+        "train_label_window": {"start": "2025-12-31T01:00:00+00:00", "end": "2026-01-01T00:00:00+00:00"},
+        "prediction_window": {"start": "2026-01-01T01:00:00+00:00", "end": "2026-01-01T01:00:00+00:00"},
+        "label_window": {"start": "2026-01-01T02:00:00+00:00", "end": "2026-01-02T01:00:00+00:00"}
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": "1",
+  "artifact_type": "adapter_consumption_trace",
+  "coverage": "complete",
+  "producer": "fake_adapter/0.1",
+  "records": [
+    {
+      "record_id": "prediction-001",
+      "adapter_id": "fake-tsfm-v1",
+      "model_id": "fake-baseline",
+      "phase": "prediction",
+      "consumer_origin": "2026-01-01T10:00:00+00:00",
+      "context_length": 48,
+      "horizon": 24,
+      "declared_inputs": [
+        {"variable": "sensor", "role": "past_observed", "channel": "past_covariate", "length": 48}
+      ],
+      "consumed_inputs": [
+        {"variable": "sensor", "role": "past_observed", "channel": "known_future_covariate", "length": 24}
+      ],
+      "dropped_inputs": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": "0.1",
+  "protocol": "rolling",
+  "frequency": "1h",
+  "horizon": 2,
+  "purge": "2h",
+  "embargo": "1h",
+  "folds": [
+    {
+      "fold_id": "fold-overlap",
+      "origin": "2026-01-01T06:00:00+00:00",
+      "train_window": {"start": "2026-01-01T00:00:00+00:00", "end": "2026-01-01T06:00:00+00:00"},
+      "train_label_window": {"start": "2026-01-01T01:00:00+00:00", "end": "2026-01-01T06:00:00+00:00"},
+      "prediction_window": {"start": "2026-01-01T06:00:00+00:00", "end": "2026-01-01T06:00:00+00:00"},
+      "label_window": {"start": "2026-01-01T07:00:00+00:00", "end": "2026-01-01T08:00:00+00:00"}
+    }
+  ]
+}

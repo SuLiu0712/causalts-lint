@@ -34,7 +34,7 @@ CausalTS-Lint 是面向因果时序和 TSFM 研究管线的**声明式研究契�
 
 ## 3.1 仓库边界
 
-- 正式项目使用新的本地仓库：`C:\Users\LIUSU\Documents\暑期规划\causalts-lint`。
+- 正式项目使用新的本地 `causalts-lint` 仓库。
 - `causal-tsfm-summer` 继续保存学习 Notebook、图片和个人练习，不改造成正式包仓库。
 - 只有经过整理、测试、隐私检查且适合公开的内容，才允许迁移到正式仓库；不搬运原始学习文档。
 - 当前阶段只创建本地仓库；未经所有者再次明确确认，不创建公开 GitHub 仓库、不配置公开 remote、不 push、不发布。
@@ -258,6 +258,12 @@ causal:
 comparison:
   require_equal_information_sets: true
 ```
+
+## 10.1 Day 7 审计可靠性边界
+
+CausalTS-Lint 的可靠性定义是**实验过程可靠性审计**：在给定显式规范、数据和运行证据时，检查时间切分可靠性、信息集合法性、评测公平性和因果时间约束一致性。
+
+它不负责模型性能排名、预测效果评价或现实世界真实因果结论判断。validation window 属于 evaluation protocol，由 split manifest 声明；缺失时必须显式声明 `evaluation_mode=train_prediction`。
 
 ## 10. 已确认决策与剩余发布门
 

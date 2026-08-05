@@ -1,0 +1,38 @@
+version: "0.1"
+time:
+  column: timestamp
+  timezone: UTC
+  frequency: 1h
+target: demand
+prediction_time: prediction_time
+cutoff: "2026-01-01T00:00:00Z"
+horizon: 24
+variables:
+  - name: demand
+    role: target
+    tsfm_role: past_observed
+    allowed_lags: [0, 1, 24]
+  - name: temperature_forecast
+    role: confounder
+    tsfm_role: known_future
+    available_at: forecast_issue_time
+    allowed_lags: [0]
+  - name: holiday
+    role: static
+    tsfm_role: static
+    allowed_lags: [0]
+  - name: promo
+    role: treatment
+    tsfm_role: known_future
+    available_at: promo_publish_time
+    allowed_lags: [0]
+causal:
+  treatment: promo
+  outcome: demand
+  adjustment_set: [holiday]
+  dag:
+    edges: [[holiday, promo], [promo, demand]]
+tsfm:
+  context_length: 168
+  horizon: 24
+  require_equal_information_sets: true
