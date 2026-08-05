@@ -6,3 +6,7 @@ build/
 dist/
 *.egg-info/
 tests/.day26_cli_output.md
+# Local testing artifacts
+*_env/
+audit_report_*.md
+.ruff_cache/

@@ -46,7 +46,12 @@ def _check_time_contract_findings(context: AuditContext) -> list[Finding]:
         cutoff = _timestamp(context.spec.cutoff)
         step = _frequency_delta(context.spec.time.frequency)
     except (KeyError, TypeError, ValueError) as exc:
-        return [_finding("invalid_time_values", {"error": str(exc)})]
+        return [
+            _finding(
+                "invalid_time_values",
+                {"error": str(exc), "frequency": context.spec.time.frequency},
+            )
+        ]
     if not observed or not predictions:
         return [_finding("empty_time_columns", {"observed_count": len(observed), "prediction_count": len(predictions)})]
 
@@ -229,13 +234,19 @@ def _finding(issue: str, evidence: dict[str, Any], time_range: tuple[str, str] |
         "horizon_outside_time_range": "time range does not cover the declared prediction horizon",
         "timezone_mismatch": "time values and cutoff have incompatible timezone information",
     }
+    remediations = {
+        "invalid_time_values": "Use ISO-8601 time values and a supported frequency such as 1w.",
+    }
     return Finding(
         rule_id="TIME003",
         severity=Severity.ERROR,
         message=messages[issue],
         evidence={"issue": issue, **evidence},
         affected_time_range=time_range,
-        remediation="Align the declared time columns, cutoff, frequency, and horizon with the data.",
+        remediation=remediations.get(
+            issue,
+            "Align the declared time columns, cutoff, frequency, and horizon with the data.",
+        ),
     )
 
 

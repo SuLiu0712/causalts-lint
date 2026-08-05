@@ -7,9 +7,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .spec import CausalTSSpec
+
+if TYPE_CHECKING:
+    from .registry import RuleDefinition
 
 Rule = Callable[["AuditContext"], "RuleResult"]
 
@@ -61,17 +64,15 @@ class Finding:
     rule_id: str
     severity: Severity
     message: str
-    evidence: dict[str, Any]
-    affected_time_range: TimeRange
-    remediation: str
+    evidence: dict[str, Any] = field(default_factory=dict)
+    affected_time_range: TimeRange = None
+    remediation: str = ""
 
     def __post_init__(self) -> None:
         if not self.rule_id.strip():
             raise ValueError("rule_id must be non-empty")
         if not self.message.strip():
             raise ValueError("message must be non-empty")
-        if not self.remediation.strip():
-            raise ValueError("remediation must be non-empty")
         if not isinstance(self.severity, Severity):
             object.__setattr__(self, "severity", Severity(self.severity))
         if self.affected_time_range is not None and len(self.affected_time_range) != 2:
@@ -176,36 +177,68 @@ class AuditReport:
 
     def to_markdown(self) -> str:
         """Render a compact human-readable report; rule execution is out of scope."""
-        lines = ["# CausalTS-Lint audit report", "", "## Rule results", ""]
+        definitions = _registered_rule_definitions()
+        lines = ["# CausalTS-Lint audit report", "", "## Rule Summary", ""]
         if not self.rule_results:
             lines.append("No rules were run.")
         else:
             lines.extend(
                 [
-                    "| rule_id | status | missing_artifacts | summary |",
-                    "|---|---|---|---|",
+                    "| rule_id | status | description |",
+                    "|---|---|---|",
                 ]
             )
             for result in self.rule_results:
-                missing = ", ".join(result.missing_artifacts)
+                definition = definitions.get(result.rule_id)
+                description = "" if definition is None else definition.description
                 lines.append(
-                    f"| {result.rule_id} | {result.status.value} | {missing} | {result.summary} |"
+                    f"| {_markdown_cell(result.rule_id)} | {_markdown_cell(result.status.value)} "
+                    f"| {_markdown_cell(description)} |"
                 )
-        lines.extend(["", "## Findings", "", f"Findings: {len(self.findings)}", ""])
+        lines.extend(["", "## Rule Details", ""])
+        if not self.rule_results:
+            lines.append("No rule details available.")
+        else:
+            for result in self.rule_results:
+                definition = definitions.get(result.rule_id)
+                description = "" if definition is None else definition.description
+                purpose = "" if definition is None else definition.purpose
+                checks = () if definition is None else definition.checks
+                lines.extend(
+                    [
+                        f"### {_markdown_cell(result.rule_id)}",
+                        "",
+                        "Description:",
+                        "",
+                        _markdown_cell(description),
+                        "",
+                        "Purpose:",
+                        "",
+                        _markdown_cell(purpose),
+                        "",
+                        "Checks:",
+                        "",
+                    ]
+                )
+                if checks:
+                    lines.extend(f"- {_markdown_cell(check)}" for check in checks)
+                else:
+                    lines.append("- No registry checks available.")
+                lines.append("")
+        lines.extend(["## Findings", ""])
         if not self.findings:
             lines.append("No findings.")
             return "\n".join(lines) + "\n"
         lines.extend(
             [
-                "| rule_id | severity | message | affected_time_range | remediation |",
-                "|---|---|---|---|---|",
+                "| rule_id | problem | evidence | suggestion |",
+                "|---|---|---|---|",
             ]
         )
         for finding in self.findings:
-            time_range = "" if finding.affected_time_range is None else " → ".join(finding.affected_time_range)
             lines.append(
-                f"| {finding.rule_id} | {finding.severity.value} | {finding.message} "
-                f"| {time_range} | {finding.remediation} |"
+                f"| {_markdown_cell(finding.rule_id)} | {_markdown_cell(finding.message)} "
+                f"| {_markdown_cell(finding.evidence)} | {_markdown_cell(finding.remediation)} |"
             )
         return "\n".join(lines) + "\n"
 
@@ -233,3 +266,19 @@ def audit(
     for rule in selected_rules:
         report.add_result(rule(context))
     return report
+
+
+def _registered_rule_definitions() -> dict[str, RuleDefinition]:
+    """Read report metadata from the static registry without special-casing IDs."""
+    from .registry import list_rule_definitions
+
+    return {definition.rule_id: definition for definition in list_rule_definitions()}
+
+
+def _markdown_cell(value: object) -> str:
+    """Render report values safely inside one Markdown table cell."""
+    if isinstance(value, dict):
+        text = json.dumps(value, ensure_ascii=False, sort_keys=True)
+    else:
+        text = str(value)
+    return text.replace("|", "\\|").replace("\n", "<br>")

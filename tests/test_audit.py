@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
@@ -13,6 +14,7 @@ from causaltslint import (
     audit,
     load_spec,
 )
+from causaltslint.rules import check_time_contract
 
 ROOT = Path(__file__).parents[1]
 
@@ -51,10 +53,20 @@ def test_empty_report_is_renderable() -> None:
 
 
 def test_pass_result_has_no_findings() -> None:
-    result = RuleResult(rule_id="TEST001", status=AuditStatus.PASS, summary="Checked a complete input.")
+    result = RuleResult(rule_id="TIME003", status=AuditStatus.PASS, summary="Checked a complete input.")
     report = AuditReport(rule_results=[result])
     assert report.findings == []
     assert report.is_clean is True
+    markdown = report.to_markdown()
+    assert "## Rule Summary" in markdown
+    assert "| TIME003 | pass | 检查时间契约一致性 |" in markdown
+    assert "## Rule Details" in markdown
+    assert "### TIME003" in markdown
+    assert "Description:" in markdown
+    assert "Purpose:" in markdown
+    assert "确保实验声明中的时间定义与数据时间范围一致。" in markdown
+    assert "Checks:" in markdown
+    assert "- timestamp 列与 prediction_time 列存在" in markdown
 
 
 def test_fail_result_contains_finding() -> None:
@@ -73,6 +85,33 @@ def test_fail_result_contains_finding() -> None:
         summary="A violation was found.",
     )
     assert result.findings == (finding,)
+    markdown = AuditReport(rule_results=[result]).to_markdown()
+    assert "| rule_id | problem | evidence | suggestion |" in markdown
+    assert "deterministic test failure" in markdown
+    assert '"reason": "fixture"' in markdown
+    assert "Fix the fixture." in markdown
+
+
+def test_time003_invalid_frequency_report_includes_value_and_fix() -> None:
+    spec = load_spec(ROOT / "examples" / "clean" / "causal_ts.yaml")
+    broken_spec = replace(spec, time=replace(spec.time, frequency="weekly"))
+    data = pd.DataFrame(
+        {
+            "timestamp": ["2026-01-01T01:00:00Z"],
+            "prediction_time": ["2026-01-01T01:00:00Z"],
+        }
+    )
+
+    report = audit(data, broken_spec, rules=[check_time_contract])
+    markdown = report.to_markdown()
+
+    assert report.rule_results[0].status is AuditStatus.FAIL
+    assert "frequency" in markdown
+    assert "weekly" in markdown
+    assert "1w" in markdown
+    assert "### TIME003" in markdown
+    assert "Purpose:" in markdown
+    assert "Checks:" in markdown
 
 
 def test_insufficient_input_is_not_interpreted_as_clean() -> None:

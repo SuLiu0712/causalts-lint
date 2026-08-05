@@ -29,6 +29,10 @@ def test_registry_lists_static_rule_metadata() -> None:
         "TSFM003",
     ]
     assert all(definition.maturity.value == "experimental" for definition in definitions)
+    assert all(definition.description for definition in definitions)
+    assert all(definition.purpose for definition in definitions)
+    assert all(definition.checks for definition in definitions)
+    assert all(isinstance(definition.checks, tuple) for definition in definitions)
 
 
 def test_default_rule_set_matches_enabled_definitions() -> None:

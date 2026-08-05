@@ -23,13 +23,23 @@ Use UTF-8 and `pathlib`-safe paths. Core tests must run on Windows CPU without a
 
 Rules are deterministic, pure functions of `AuditContext`. Do not make a missing artifact look clean: use `INSUFFICIENT_INPUT` unless explicit evidence supports `NOT_APPLICABLE`.
 
+### Adding a rule
+
+Follow this sequence for every proposed rule:
+
+1. Add its `RuleDefinition` metadata, including its rule ID, description, purpose, checks, maturity, required artifacts, and default-enabled decision.
+2. Implement the deterministic rule function without hidden file I/O or model execution.
+3. Add passing, failing, boundary, and insufficient-evidence tests.
+4. Update [docs/RULE_CATALOG.md](docs/RULE_CATALOG.md) with the rule's purpose, checks, example failure, user action, and limits.
+5. Run `pytest -q`, `ruff check src tests`, and `mypy src`; document the validation result with the change.
+
 For every new or changed rule, include:
 
 - a stable `rule_id` and precise contract;
 - one minimal passing fixture and one intentional failing fixture;
 - evidence fields, remediation, known limits, and a documented non-goal;
 - tests for normal, boundary, and insufficient-evidence behavior;
-- an update to `RULE_CATALOG.md`, the mutation matrix, and the daily research log.
+- an update to `docs/RULE_CATALOG.md`, the mutation matrix, and the daily research log.
 
 Do not alter a rule merely to make an example pass. Fix the declared contract or its evidence instead.
 

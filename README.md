@@ -19,7 +19,113 @@ All v0.1 rules are experimental. The default CLI audit intentionally runs only `
 
 This project is not a general data-quality platform, forecasting benchmark, leaderboard, causal-discovery system, automatic repair tool, or real TSFM training framework.
 
+## Project status
+
+v0.1 is a local, experimental research-contract audit tool. Its current scope
+is deterministic checks over explicit declarations and supplied evidence; a
+passing result is not a certification of a research pipeline or its conclusions.
+
+**Current release:** `v0.1.0`
+
+This is the software/package release version. It is separate from the
+`version: "0.1"` field in `causal_ts.yaml`, which identifies the input
+specification contract.
+
+Currently supported:
+
+- time-contract auditing;
+- split-contract auditing;
+- future-information checks based on explicit input lineage;
+- TSFM input-contract auditing based on explicit adapter-consumption evidence.
+
+Not supported:
+
+- automatic causal discovery;
+- causal-effect estimation;
+- model-accuracy ranking.
+
+## Documentation
+
+- [User Guide](docs/USER_GUIDE.md): first audit, input files, a valid declaration template, and common mistakes.
+- [Rule Catalog](docs/RULE_CATALOG.md): purpose, checks, example failure, and user action for every registered v0.1 rule.
+- [Error Guide](docs/ERROR_GUIDE.md): interpret common Findings and decide what to correct.
+
 ## Quick start
+
+CausalTS-Lint audits a declared causal time-series experiment contract together
+with the evidence artifacts you provide. It checks for deterministic
+inconsistencies in those inputs; it does not discover real causal relationships,
+run a model, or guarantee that a model or research conclusion is correct.
+
+### Files in a minimal audit
+
+| File | CLI argument | Purpose |
+|---|---|---|
+| `causal_ts.yaml` | `--spec` | Declares the experiment contract: time fields, target, variables, and forecast boundary. |
+| `data.csv` | `--data` | Provides the tabular time-series data used by time-based rules. |
+| `split_manifest.json` | `--artifact splits=xxx.json` | Provides explicit runtime evidence of the evaluation time splits. |
+| `audit_report.md` | `--output` | Receives the generated human-readable audit report. |
+
+The split manifest is required by the default `SPLIT002` rule. Other rules may
+require additional evidence artifacts, such as `input_lineage`,
+`transform_trace`, or `adapter_consumption_trace`; see
+[the rule catalog](docs/RULE_CATALOG.md).
+
+### Minimal `causal_ts.yaml`
+
+This is a valid starting template. The `variables` entry is required so that the
+declared target has a corresponding variable definition.
+
+```yaml
+version: "0.1"
+time:
+  column: timestamp
+  timezone: UTC
+  frequency: 1h
+target: demand
+prediction_time: prediction_time
+cutoff: "2026-01-01T00:00:00Z"
+horizon: 24
+variables:
+  - name: demand
+    role: target
+    tsfm_role: past_observed
+```
+
+| Field | Meaning |
+|---|---|
+| `version` | Version of the CausalTS-Lint specification contract. |
+| `target` | Name of the target variable; it must also appear in `variables`. |
+| `time.column` | Name of the event-time column in `data.csv`. |
+| `time.frequency` | Declared sampling interval, used to calculate horizon boundaries. |
+| `horizon` | Number of time steps forecast from each prediction origin. |
+| `prediction_time` | Name of the data column containing each row's forecast origin. |
+| `cutoff` | ISO-8601 boundary for the latest time allowed by the declared training/evaluation contract. |
+
+`time.timezone` and the target variable's `role`/`tsfm_role` are also required
+by the v0.1 schema. See [docs/spec_schema.md](docs/spec_schema.md) for the full
+field contract.
+
+### Run an audit
+
+After installing the package, run an audit with explicit paths to the contract,
+data, and split evidence:
+
+```bash
+causaltslint audit \
+  --spec xxx.yaml \
+  --data xxx.csv \
+  --artifact splits=xxx.json \
+  --format markdown \
+  --output audit_report.md
+```
+
+The filename after `--output` is entirely your choice. For example,
+`audit_report.md`, `audit_report_before_fix.md`, and `audit_report_v2.md` are
+all valid; CausalTS-Lint does not impose a report-naming convention.
+
+For PowerShell, replace the trailing `\` line continuations above with backticks
+(`` ` ``), or place the command on one line.
 
 For development from this checkout:
 
