@@ -25,7 +25,7 @@ v0.1 is a local, experimental research-contract audit tool. Its current scope
 is deterministic checks over explicit declarations and supplied evidence; a
 passing result is not a certification of a research pipeline or its conclusions.
 
-**Current release:** `v0.1.0`
+**Current release:** `v0.1.1`
 
 This is the software/package release version. It is separate from the
 `version: "0.1"` field in `causal_ts.yaml`, which identifies the input

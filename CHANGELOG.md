@@ -3,6 +3,18 @@
 This file records notable changes during the current v0.1 development cycle.
 All v0.1 rules remain experimental.
 
+## 0.1.1 - 2026-08-06
+
+### Changed
+
+- Improved first-user installation instructions.
+- Added clearer CSV and split-manifest guidance.
+- Clarified recommended CLI usage and documentation flow.
+
+### Documentation
+
+- Updated README, USER_GUIDE, CLI guide, and examples guide.
+
 ## 0.1.0 - 2026-08-05
 
 ### Added
