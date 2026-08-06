@@ -23,9 +23,12 @@ evidence, train a model, or discover a causal graph.
 
 | Input | CLI argument | Role | Example |
 |---|---|---|---|
-| `causal_ts.yaml` | `--spec` | Declares the experiment's time fields, target, variables, and forecast boundary. | `--spec causal_ts.yaml` |
+| `causal_ts.yaml` | positional configuration path | Declares the experiment's time fields, target, variables, and forecast boundary. | `causaltslint audit causal_ts.yaml` |
 | `data.csv` | `--data` | Supplies the CSV columns used by time-based rules. | `--data data.csv` |
 | `split_manifest.json` | `--artifact splits=xxx.json` | Supplies explicit evaluation-split evidence for `SPLIT002`. | `--artifact splits=split_manifest.json` |
+
+| Output | CLI argument | Role | Example |
+|---|---|---|---|
 | Markdown report | `--format markdown --output xxx.md` | Selects Markdown and writes the rendered audit report. | `--format markdown --output audit_report.md` |
 
 The filename after `--output` is your choice. `audit_report.md`,
@@ -35,6 +38,12 @@ not impose a naming convention.
 The default audit runs `TIME003`, `SPLIT002`, and `TIME002`. The other
 experimental rules require explicit `--rule RULE_ID` selection and their own
 artifacts. See [the Rule Catalog](RULE_CATALOG.md) before adding those inputs.
+
+The recommended command puts `causal_ts.yaml` first. The equivalent form
+`causaltslint audit data.csv --spec causal_ts.yaml` is also supported; it does
+not select different rules or behavior. For installation from a clone, including
+the Python 3.11+ requirement and virtual-environment commands, start with the
+[README Quick Start](../README.md#quick-start).
 
 ## 3. `causal_ts.yaml` template
 
@@ -94,7 +103,85 @@ frequency: daily
 frequency: hourly
 ```
 
-## 4. Common mistakes
+### 3.1 Minimal CSV shape
+
+The default time rules need the event-time column and forecast-origin column
+declared in YAML. With the template above, a minimum CSV shape is:
+
+```csv
+timestamp,prediction_time,demand
+2026-01-01T00:00:00+00:00,2026-01-01T01:00:00+00:00,100
+2026-01-01T01:00:00+00:00,2026-01-01T01:00:00+00:00,101
+```
+
+`prediction_time` is a column name, not a YAML timestamp value. Use parseable
+ISO-8601 timestamps for both time columns. The CSV must extend far enough to
+cover the declared horizon; these two rows illustrate columns only.
+
+## 4. `split_manifest.json` template
+
+The default `SPLIT002` rule requires a complete version-1 split-manifest
+envelope. The following is a minimal valid rolling example; change its times,
+frequency, horizon, and windows to match your actual evaluation procedure.
+
+```json
+{
+  "version": "1",
+  "artifact_type": "split_manifest",
+  "coverage": "complete",
+  "producer": "my-experiment",
+  "records": {
+    "version": "0.1",
+    "protocol": "rolling",
+    "frequency": "1h",
+    "horizon": 2,
+    "purge": "1h",
+    "embargo": "1h",
+    "folds": [
+      {
+        "fold_id": "fold-1",
+        "origin": "2026-01-01T06:00:00+00:00",
+        "train_window": {
+          "start": "2026-01-01T00:00:00+00:00",
+          "end": "2026-01-01T03:00:00+00:00"
+        },
+        "train_label_window": {
+          "start": "2026-01-01T01:00:00+00:00",
+          "end": "2026-01-01T03:00:00+00:00"
+        },
+        "prediction_window": {
+          "start": "2026-01-01T06:00:00+00:00",
+          "end": "2026-01-01T06:00:00+00:00"
+        },
+        "label_window": {
+          "start": "2026-01-01T07:00:00+00:00",
+          "end": "2026-01-01T08:00:00+00:00"
+        }
+      }
+    ]
+  }
+}
+```
+
+- `protocol` is `rolling` or `expanding`. Rolling folds must have equal
+  training-window durations; expanding folds must share a training start.
+- `folds` is a non-empty list with strictly increasing `origin` values.
+- `train_window` is the historical interval available for the fold.
+- `train_label_window` is the part of that training interval used for training
+  labels.
+- `prediction_window` must start and end exactly at the fold `origin`.
+- The validation/label window is named `label_window` in the JSON. It begins at
+  `origin + frequency` and ends at `origin + frequency * horizon`.
+- `purge` separates the end of `train_label_window` from `label_window`.
+- `embargo` separates the end of `train_window` from `prediction_window`.
+
+The tool validates the artifact you provide; it does not generate a manifest or
+choose an evaluation design. A missing, partial, or malformed manifest produces
+`INSUFFICIENT_INPUT` or `FAIL`, not a clean audit. See
+[the runnable clean artifact](../examples/clean/splits.json) for a 24-step
+example.
+
+## 5. Common mistakes
 
 ### TIME003: invalid frequency
 
@@ -124,7 +211,7 @@ checks each forecast origin against the cutoff and horizon. Add the intended
 forecast-origin column to the data, or change the declaration to the existing
 column name if that column truly contains forecast origins.
 
-## 5. Audit workflow
+## 6. Audit workflow
 
 ```text
 Prepare causal_ts.yaml
@@ -141,7 +228,7 @@ Read audit_report.md
 For the default audit, a complete command is:
 
 ```powershell
-causaltslint audit --spec causal_ts.yaml --data data.csv `
+causaltslint audit causal_ts.yaml --data data.csv `
   --artifact splits=split_manifest.json --format markdown --output audit_report.md
 ```
 
@@ -150,7 +237,7 @@ Rule Details explains each executed rule. If Findings is not empty, use its
 problem, evidence, and suggestion columns together; a non-zero exit code can
 mean either `FAIL` or `INSUFFICIENT_INPUT`.
 
-## 6. Relationship with the Rule Catalog
+## 7. Relationship with the Rule Catalog
 
 If you do not recognize a `rule_id` in a report, open
 [docs/RULE_CATALOG.md](RULE_CATALOG.md). It explains each registered v0.1

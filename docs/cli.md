@@ -4,15 +4,26 @@
 
 ## Run an audit
 
-```powershell
-causaltslint audit causal_ts.yaml --data data.csv
-```
-
-The data-first spelling from the initial project contract is also supported:
+For a first, complete default audit, pass the contract first, then the CSV and
+the required split-manifest artifact:
 
 ```powershell
-causaltslint audit data.csv --spec causal_ts.yaml
+causaltslint audit causal_ts.yaml --data data.csv `
+  --artifact splits=split_manifest.json --format markdown --output audit_report.md
 ```
+
+This contract-first spelling is the recommended form. The equivalent data-first
+spelling is also supported:
+
+```powershell
+causaltslint audit data.csv --spec causal_ts.yaml `
+  --artifact splits=split_manifest.json --format markdown --output audit_report.md
+```
+
+`--spec` only changes how the two input paths are supplied; it does not select
+different rules or behavior. Install from a local clone before running either
+command; the required Python 3.11+ virtual-environment steps are in the
+[README Quick Start](../README.md#quick-start).
 
 Provide registered evidence artifacts as JSON mappings. The names are deliberately fixed in v0.1:
 
@@ -23,6 +34,11 @@ causaltslint audit causal_ts.yaml --data data.csv `
   --artifact transform_trace=transform_trace.json `
   --artifact adapter_consumption_trace=adapter_trace.json
 ```
+
+For the default audit, `splits` is required. Its JSON must be a version-1
+split-manifest envelope; see the [minimal template and field explanations in
+the User Guide](USER_GUIDE.md). The CLI does not
+generate this evidence from a CSV.
 
 Without `--rule`, the CLI runs exactly the default static registry set: `TIME003`, `SPLIT002`, and `TIME002`. The other frozen v0.1 rules are registered as experimental and must be selected explicitly:
 

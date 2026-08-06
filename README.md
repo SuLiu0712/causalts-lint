@@ -57,21 +57,44 @@ with the evidence artifacts you provide. It checks for deterministic
 inconsistencies in those inputs; it does not discover real causal relationships,
 run a model, or guarantee that a model or research conclusion is correct.
 
-### Files in a minimal audit
+### 1. Install from a clone
+
+CausalTS-Lint requires Python 3.11 or later. On the GitHub repository page,
+copy the repository URL and then run the following in PowerShell:
+
+```powershell
+git clone <repository-url>
+cd causalts-lint
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .
+causaltslint --help
+```
+
+The editable install is a local installation from this clone; it installs the
+package and its runtime dependencies. The project is not published to PyPI.
+If PowerShell script execution is restricted, activate the environment with
+`.\.venv\Scripts\activate.bat` in Command Prompt instead.
+
+### 2. Prepare the files
 
 | File | CLI argument | Purpose |
 |---|---|---|
-| `causal_ts.yaml` | `--spec` | Declares the experiment contract: time fields, target, variables, and forecast boundary. |
+| `causal_ts.yaml` | positional configuration path | Declares the experiment contract: time fields, target, variables, and forecast boundary. |
 | `data.csv` | `--data` | Provides the tabular time-series data used by time-based rules. |
 | `split_manifest.json` | `--artifact splits=xxx.json` | Provides explicit runtime evidence of the evaluation time splits. |
-| `audit_report.md` | `--output` | Receives the generated human-readable audit report. |
+
+| Output | CLI argument | Purpose |
+|---|---|---|
+| `audit_report.md` | `--format markdown --output audit_report.md` | Receives the generated human-readable audit report. |
 
 The split manifest is required by the default `SPLIT002` rule. Other rules may
 require additional evidence artifacts, such as `input_lineage`,
 `transform_trace`, or `adapter_consumption_trace`; see
 [the rule catalog](docs/RULE_CATALOG.md).
 
-### Minimal `causal_ts.yaml`
+### 3. Create `causal_ts.yaml`
 
 This is a valid starting template. The `variables` entry is required so that the
 declared target has a corresponding variable definition.
@@ -106,38 +129,47 @@ variables:
 by the v0.1 schema. See [docs/spec_schema.md](docs/spec_schema.md) for the full
 field contract.
 
-### Run an audit
+### 4. Prepare a matching CSV
+
+At minimum, the CSV must contain the `time.column` and `prediction_time`
+columns named in the declaration, as well as the declared target column. Both
+time columns should use parseable ISO-8601 values. `prediction_time` is a CSV
+column: it records the forecast origin for each row; it is not a fixed date in
+the YAML file.
+
+```csv
+timestamp,prediction_time,demand
+2026-01-01T00:00:00+00:00,2026-01-01T01:00:00+00:00,100
+2026-01-01T01:00:00+00:00,2026-01-01T01:00:00+00:00,101
+```
+
+This illustrates the minimum column shape only. For a clean `TIME003` result,
+the supplied data must also cover the full declared horizon after each
+prediction origin. See [the User Guide](docs/USER_GUIDE.md) for a split-manifest
+template and input-field details.
+
+### 5. Run the first audit
 
 After installing the package, run an audit with explicit paths to the contract,
 data, and split evidence:
 
-```bash
-causaltslint audit \
-  --spec xxx.yaml \
-  --data xxx.csv \
-  --artifact splits=xxx.json \
-  --format markdown \
-  --output audit_report.md
+```powershell
+causaltslint audit causal_ts.yaml --data data.csv `
+  --artifact splits=split_manifest.json --format markdown --output audit_report.md
 ```
+
+This contract-first form is the recommended spelling. The equivalent
+data-first form is `causaltslint audit data.csv --spec causal_ts.yaml`; it does
+not enable different rules or behavior.
 
 The filename after `--output` is entirely your choice. For example,
 `audit_report.md`, `audit_report_before_fix.md`, and `audit_report_v2.md` are
 all valid; CausalTS-Lint does not impose a report-naming convention.
 
-For PowerShell, replace the trailing `\` line continuations above with backticks
-(`` ` ``), or place the command on one line.
-
-For development from this checkout:
-
-```powershell
-python -m pip install -e ".[dev]"
-causaltslint audit examples/clean/causal_ts.yaml --data examples/clean/data.csv `
-  --artifact splits=examples/clean/splits.json --format markdown
-```
-
 For a locally built wheel (the project is not published to PyPI):
 
 ```powershell
+python -m pip install build
 python -m build --wheel --no-isolation
 python -m pip install dist\causalts_lint-*.whl
 ```
